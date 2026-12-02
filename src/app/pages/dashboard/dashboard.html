@@ -1,0 +1,164 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <p class="muted">{{ today }}</p>
+      <h1 class="display">{{ greeting }}, {{ firstName() }}</h1>
+    </div>
+    <div class="actions">
+      <button matIconButton aria-label="Refresh data" matTooltip="Refresh" (click)="load()" [disabled]="loading()">
+        <mat-icon svgIcon="refresh" [class.spin]="loading()" />
+      </button>
+      <button matButton="outlined" (click)="exportReport()"><mat-icon svgIcon="download" />Export</button>
+      <button matButton="filled"><mat-icon svgIcon="plus" />Add product</button>
+    </div>
+  </div>
+
+  <app-alert tone="warning" title="Rattan tote bag is almost sold out" dismissible>
+    Only 4 left. It sold 312 units this month, so restock before the holiday sale on Dec 12.
+    <button alert-actions matButton="outlined">Restock</button>
+  </app-alert>
+
+  @if (loading()) { <span class="sr-only" role="status">Loading dashboard</span> }
+
+  <section class="kpis" aria-label="Key metrics" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      @for (i of [1, 2, 3, 4]; track i) { <app-stat-card-skeleton /> }
+    } @else {
+      <app-stat-card label="Revenue this month" value="₱1.28M" [delta]="12.1" period="vs November"
+        [trend]="[62, 58, 70, 69, 74, 81, 78, 85, 90, 97, 114, 128]" />
+      <app-stat-card label="Orders" value="1,046" [delta]="8.4" period="vs November" [trend]="[40, 44, 41, 52, 49, 57, 61, 60, 66, 72]" />
+      <app-stat-card label="New customers" value="184" [delta]="-3.2" period="vs November" [trend]="[22, 25, 21, 24, 20, 19, 21, 18, 19, 17]" />
+      <app-stat-card label="Refund rate" value="1.4%" [delta]="-0.6" period="vs November" invert
+        [trend]="[2.4, 2.2, 2.3, 2.0, 1.9, 1.8, 1.7, 1.6, 1.5, 1.4]" />
+    }
+  </section>
+
+  <div class="grid-3">
+    <!-- Revenue -->
+    <mat-card appearance="outlined" class="span-2">
+      <mat-card-header>
+        <mat-card-title>Revenue</mat-card-title>
+        <mat-card-subtitle>{{ loading() ? 'Loading…' : peso(revenueTotal()) + ' in this period' }}</mat-card-subtitle>
+        <mat-button-toggle-group class="range" [value]="range()" (change)="range.set($event.value)" aria-label="Date range" hideSingleSelectionIndicator>
+          <mat-button-toggle value="7d">7d</mat-button-toggle>
+          <mat-button-toggle value="30d">30d</mat-button-toggle>
+          <mat-button-toggle value="12m">12m</mat-button-toggle>
+        </mat-button-toggle-group>
+      </mat-card-header>
+      <mat-card-content>
+        @if (loading()) { <app-chart-skeleton /> } @else { <app-bar-chart [data]="revenue()" [format]="peso" ariaLabel="Revenue by period" /> }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Goal: the one dark highlight card on the page -->
+    <mat-card class="goal">
+      <mat-card-header>
+        <mat-card-title>December goal</mat-card-title>
+        <mat-card-subtitle>₱1.5M target</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (loading()) {
+          <div class="goal-skel" aria-hidden="true">
+            <app-skeleton width="7rem" height="3rem" class="dark-skel" />
+            <app-skeleton height="8px" class="dark-skel" />
+            <app-skeleton width="85%" class="dark-skel" /><app-skeleton width="60%" class="dark-skel" />
+          </div>
+        } @else {
+          <p class="goal-value tnum">85%</p>
+          <mat-progress-bar mode="determinate" value="85" aria-label="85% of December goal" class="goal-bar" />
+          <p class="goal-note">₱220,000 to go with 29 days left. Daily average needed: ₱7,600.</p>
+          <dl class="goal-stats">
+            <div><dt>Avg. order</dt><dd class="tnum">₱1,224</dd></div>
+            <div><dt>Conversion</dt><dd class="tnum">3.8%</dd></div>
+          </dl>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="grid-3">
+    <!-- Recent orders (mat-table on tablets+, list on phones) -->
+    <mat-card appearance="outlined" class="span-2 flush">
+      <mat-card-header>
+        <mat-card-title>Recent orders</mat-card-title>
+        <mat-card-subtitle>Newest first</mat-card-subtitle>
+        <a matButton="outlined" routerLink="/orders" class="header-action">View all</a>
+      </mat-card-header>
+      @if (loading()) {
+        <app-list-skeleton [rows]="5" inset />
+      } @else {
+        <ul class="phone-list">
+          @for (o of orders(); track o.id) {
+            <li>
+              <app-avatar [name]="o.customer" size="sm" />
+              <div class="grow"><p class="strong">{{ o.customer }}</p><p class="small muted tnum">{{ o.id }}, {{ o.date }}</p></div>
+              <div class="end"><p class="strong tnum">{{ peso(o.total) }}</p><app-status [tone]="tone(o.status)">{{ o.status }}</app-status></div>
+            </li>
+          }
+        </ul>
+        <div class="table-wrap">
+          <table mat-table [dataSource]="orders()">
+            <ng-container matColumnDef="order">
+              <th mat-header-cell *matHeaderCellDef>Order</th>
+              <td mat-cell *matCellDef="let o"><p class="strong tnum">{{ o.id }}</p><p class="small muted">{{ o.date }}</p></td>
+            </ng-container>
+            <ng-container matColumnDef="customer">
+              <th mat-header-cell *matHeaderCellDef>Customer</th>
+              <td mat-cell *matCellDef="let o">
+                <div class="who"><app-avatar [name]="o.customer" size="sm" />
+                  <div><p class="strong">{{ o.customer }}</p><p class="small muted">{{ o.items }} {{ o.items === 1 ? 'item' : 'items' }}</p></div></div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let o"><app-status [tone]="tone(o.status)">{{ o.status }}</app-status></td>
+            </ng-container>
+            <ng-container matColumnDef="total">
+              <th mat-header-cell *matHeaderCellDef class="num">Total</th>
+              <td mat-cell *matCellDef="let o" class="num strong tnum">{{ peso(o.total) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef><span class="sr-only">Actions</span></th>
+              <td mat-cell *matCellDef="let o" class="num">
+                @if (o.status === 'Paid') { <button matButton (click)="markShipped(o)"><mat-icon svgIcon="truck" />Ship</button> }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+      }
+    </mat-card>
+
+    <!-- Best sellers -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Best sellers</mat-card-title>
+        <mat-card-subtitle>Units sold this month</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (loading()) {
+          <div class="sellers" aria-hidden="true">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="seller-skel"><app-skeleton width="55%" /><app-skeleton height="6px" shape="pill" /><app-skeleton width="25%" height="9px" /></div>
+            }
+          </div>
+        } @else {
+          <ul class="sellers">
+            @for (p of topProducts; track p.name) {
+              <li>
+                <div class="seller-row"><span>{{ p.name }}</span><span class="strong tnum">{{ p.sold }}</span></div>
+                <mat-progress-bar mode="determinate" [value]="(p.sold / maxSold) * 100" [attr.aria-label]="p.name + ' sales'" />
+                @if (p.stock < 10) {
+                  <p class="low"><mat-icon svgIcon="alert" />{{ p.stock }} left in stock</p>
+                } @else {
+                  <p class="small muted">{{ p.stock }} in stock</p>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

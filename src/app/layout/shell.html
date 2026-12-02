@@ -1,0 +1,101 @@
+<mat-sidenav-container class="container">
+  <!-- Navigation drawer: side on desktop, slide-over on tablets and phones -->
+  <mat-sidenav #drawer [mode]="compact() ? 'over' : 'side'" [opened]="!compact()" class="nav" aria-label="Main navigation">
+    <div class="nav-head">
+      <app-logo />
+      @if (compact()) {
+        <button matIconButton aria-label="Close menu" (click)="drawer.close()"><mat-icon svgIcon="x" /></button>
+      }
+    </div>
+
+    <mat-nav-list class="nav-list">
+      <h3 matSubheader>Store</h3>
+      @for (item of main; track item.path) {
+        <a mat-list-item [routerLink]="item.path" routerLinkActive #rla="routerLinkActive" [activated]="rla.isActive">
+          <mat-icon matListItemIcon [svgIcon]="item.icon" />
+          <span matListItemTitle>{{ item.label }}</span>
+          @if (item.count) { <span matListItemMeta class="count tnum">{{ item.count }}</span> }
+        </a>
+      }
+      <h3 matSubheader>System</h3>
+      @for (item of system; track item.path) {
+        <a mat-list-item [routerLink]="item.path" routerLinkActive #rla="routerLinkActive" [activated]="rla.isActive">
+          <mat-icon matListItemIcon [svgIcon]="item.icon" />
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="promo">
+      <p class="promo-title">Holiday sale starts Dec 12</p>
+      <p class="promo-text">Set discounts before Dec 10 so they go live on time.</p>
+      <a matButton="tonal" routerLink="/products">Set up discounts</a>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="topbar">
+      @if (compact()) {
+        <button matIconButton aria-label="Open menu" (click)="drawer.open()"><mat-icon svgIcon="menu" /></button>
+      }
+      @if (phone()) {
+        <app-logo [size]="28" class="bar-logo" />
+      } @else {
+        <label class="search">
+          <mat-icon svgIcon="search" />
+          <span class="sr-only">Search</span>
+          <input type="search" placeholder="Search orders, products, customers" />
+        </label>
+      }
+      <span class="spacer"></span>
+
+      <!-- Theme -->
+      <button matIconButton aria-label="Theme and appearance" matTooltip="Theme"
+        [matMenuTriggerFor]="phone() ? null : themeMenu" (click)="openThemeSheet()">
+        <mat-icon svgIcon="palette" />
+      </button>
+      <mat-menu #themeMenu="matMenu" class="panel-menu" xPosition="before">
+        <div class="menu-panel" (click)="$event.stopPropagation()" (keydown.tab)="$event.stopPropagation()">
+          <app-theme-controls />
+          <a matButton routerLink="/settings" class="menu-link">More appearance settings</a>
+        </div>
+      </mat-menu>
+
+      <!-- Notifications -->
+      <button matIconButton [attr.aria-label]="'Notifications, ' + feed.unread() + ' unread'" matTooltip="Notifications"
+        [matBadge]="feed.unread() || null" matBadgeColor="warn" matBadgeOverlap
+        #bellTrigger="matMenuTrigger" [matMenuTriggerFor]="phone() ? null : bellMenu" (click)="openNotificationsSheet()">
+        <mat-icon svgIcon="bell" />
+      </button>
+      <mat-menu #bellMenu="matMenu" class="panel-menu" xPosition="before">
+        <div class="bell-panel" (click)="$event.stopPropagation()" (keydown.tab)="$event.stopPropagation()">
+          <app-notifications-panel (done)="bellTrigger.closeMenu()" />
+        </div>
+      </mat-menu>
+
+      <!-- User -->
+      <button class="user" [matMenuTriggerFor]="userMenu" aria-label="Account menu">
+        <app-avatar [name]="auth.user()?.name ?? 'Guest'" size="sm" />
+        @if (!phone()) {
+          <span class="who">
+            <span class="name">{{ auth.user()?.name }}</span>
+            <span class="role">{{ auth.user()?.role }}</span>
+          </span>
+        }
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="menu-user">
+          <strong>{{ auth.user()?.name }}</strong>
+          <span>{{ auth.user()?.email }}</span>
+        </div>
+        <mat-divider />
+        <a mat-menu-item routerLink="/settings"><mat-icon svgIcon="settings" />Settings</a>
+        <button mat-menu-item class="danger" (click)="signOut()"><mat-icon svgIcon="logout" />Sign out</button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="main">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

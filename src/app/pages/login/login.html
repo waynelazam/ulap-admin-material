@@ -1,0 +1,65 @@
+<div class="login">
+  <!-- Brand panel (hidden on small screens) -->
+  <section class="brand">
+    <app-logo [size]="36" class="brand-logo" />
+    <svg class="sky" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M120 230 L260 170 L380 260 L470 190 M380 260 L420 400 L300 470 L180 420 L120 230" class="lines" />
+      @for (s of stars; track $index) {
+        <path [attr.transform]="'translate(' + s[0] + ' ' + s[1] + ') scale(' + s[2] + ')'"
+          d="M0 -10c.9 5.4 4.6 9.1 10 10-5.4.9-9.1 4.6-10 10-.9-5.4-4.6-9.1-10-10 5.4-.9 9.1-4.6 10-10z"
+          [class]="s[2] > 1.2 ? 'star sun' : 'star'" />
+      }
+    </svg>
+    <div class="pitch">
+      <h1>Run your whole store from one screen.</h1>
+      <p>Orders, stock, customers and payouts, updated the moment they change.</p>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="form-side">
+    <div class="form-wrap">
+      <app-logo class="mobile-logo" />
+      <h2 class="headline">Sign in</h2>
+      <p class="muted lead">Use your work email to open the admin.</p>
+
+      @if (error()) {
+        <app-alert tone="danger" title="Couldn’t sign you in" class="err">{{ error() }}</app-alert>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput type="email" autocomplete="email" formControlName="email" />
+          <mat-icon matPrefix svgIcon="user" class="prefix" />
+          @if (form.controls.email.invalid) { <mat-error>Enter an email like name&#64;company.com.</mat-error> }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Password</mat-label>
+          <input matInput [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" formControlName="password" />
+          <button matIconButton matSuffix type="button" (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+            <mat-icon [svgIcon]="showPassword() ? 'eye-off' : 'eye'" />
+          </button>
+          @if (form.controls.password.invalid) {
+            <mat-error>Password needs at least 6 characters.</mat-error>
+          } @else {
+            <mat-hint>Demo: any password with 6 or more characters works.</mat-hint>
+          }
+        </mat-form-field>
+
+        <div class="row">
+          <mat-checkbox formControlName="remember">Keep me signed in</mat-checkbox>
+          <a matButton href="#" (click)="$event.preventDefault()">Forgot password?</a>
+        </div>
+
+        <button matButton="filled" type="submit" class="submit" [disabled]="loading()">
+          @if (loading()) { <mat-spinner diameter="18" /> Signing in } @else { Sign in }
+        </button>
+      </form>
+
+      <p class="foot muted">New to Ulap? <a href="#" (click)="$event.preventDefault()">Request access</a></p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,193 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="display">Orders</h1>
+      <p class="muted sub">
+        @if (data.error()) { Couldn’t load orders }
+        @else if (noOrdersYet()) { Your first order will show up here }
+        @else if (counts(); as c) { <span class="tnum">{{ c.Unfulfilled }}</span> waiting to ship }
+        @else { <app-skeleton width="9rem" /> }
+      </p>
+    </div>
+    <div class="actions">
+      <button matButton="outlined" (click)="data.reload()" [disabled]="data.isLoading()"><mat-icon svgIcon="refresh" />Refresh</button>
+      <button matButton="outlined" (click)="exportSelected()"><mat-icon svgIcon="download" />Export</button>
+    </div>
+  </div>
+
+  <mat-card appearance="outlined" class="board">
+    @if (data.isLoading() && loaded()) { <mat-progress-bar mode="indeterminate" class="loading-bar" aria-label="Loading orders" /> }
+
+    @if (!noOrdersYet() && !data.error()) {
+      <!-- Status tabs -->
+      <nav mat-tab-nav-bar [tabPanel]="panel" mat-stretch-tabs="false" mat-align-tabs="start" aria-label="Order status" class="tabs">
+        @for (t of tabs; track t) {
+          <a mat-tab-link [active]="status() === t" (click)="setStatus(t)">
+            {{ t }} <span class="tab-count tnum" [class.on]="status() === t">{{ counts()?.[t] ?? '–' }}</span>
+          </a>
+        }
+      </nav>
+
+      <!-- Toolbar or bulk actions -->
+      @if (selectedCount()) {
+        <div class="bulk">
+          <span class="tnum">{{ selectedCount() }} selected</span>
+          <span class="spacer"></span>
+          <button matButton="filled" (click)="shipSelected()"><mat-icon svgIcon="truck" />Mark shipped</button>
+          <button matButton (click)="exportSelected()">Export</button>
+          <button matButton (click)="selection.clear()">Clear</button>
+        </div>
+      } @else {
+        <div class="toolbar">
+          <mat-form-field class="search">
+            <mat-icon matPrefix svgIcon="search" />
+            <input matInput type="search" placeholder="Order number, name or email" aria-label="Search orders"
+              [value]="searchText()" (input)="onSearch($any($event.target).value)" />
+          </mat-form-field>
+        </div>
+      }
+    }
+
+    <mat-tab-nav-panel #panel>
+      @if (data.error()) {
+        <app-empty-state tone="danger" icon="x-circle" title="Orders didn’t load"
+          message="The server didn’t respond. Your orders are safe. Check your connection, then try again.">
+          <button matButton="filled" (click)="data.reload()"><mat-icon svgIcon="refresh" />Try again</button>
+          @if (demo() !== 'normal') { <a matButton="outlined" routerLink="/orders">Exit preview</a> }
+        </app-empty-state>
+      } @else if (!data.isLoading() && noOrdersYet()) {
+        <app-empty-state icon="bag" title="No orders yet"
+          message="When customers buy from your store, their orders show up here. Share your store link to get the first one.">
+          <button matButton="filled" (click)="copyStoreLink()">Copy store link</button>
+          @if (demo() !== 'normal') { <a matButton="outlined" routerLink="/orders">Exit preview</a> }
+        </app-empty-state>
+      } @else if (!data.isLoading() && total() === 0 && search()) {
+        <app-empty-state tone="neutral" icon="search" [title]="'No orders match “' + search() + '”'"
+          message="Check the spelling, or search by order number like 1042.">
+          <button matButton="outlined" (click)="clearFilters()">Clear search</button>
+        </app-empty-state>
+      } @else if (!data.isLoading() && total() === 0) {
+        <app-empty-state tone="neutral" icon="check-circle" [title]="emptyTab[status()].title" [message]="emptyTab[status()].message">
+          <button matButton="outlined" (click)="setStatus('All')">Show all orders</button>
+        </app-empty-state>
+      } @else {
+        <div [attr.aria-busy]="data.isLoading()">
+          @if (data.isLoading()) { <span class="sr-only" role="status">Loading orders</span> }
+
+          @if (phone()) {
+            <!-- Phones: one card per order -->
+            @if (data.isLoading()) {
+              <app-list-skeleton [rows]="6" inset />
+            } @else {
+              <ul class="cards">
+                @for (o of orders(); track o.id) {
+                  <li [class.selected]="selection.isSelected(o.id)">
+                    <mat-checkbox [checked]="selection.isSelected(o.id)" (change)="selection.toggle(o.id)"
+                      [aria-label]="'Select order ' + o.number" />
+                    <div class="card-body">
+                      <div class="card-top"><span class="strong tnum">{{ o.number }}</span><span class="strong tnum">{{ peso(o.total) }}</span></div>
+                      <p class="name">{{ o.customer }}</p>
+                      <p class="small muted">{{ when(o.date) }}, {{ o.items }} {{ o.items === 1 ? 'item' : 'items' }}</p>
+                      <div class="chips">
+                        <app-status [tone]="payTone(o.payment)">{{ o.payment }}</app-status>
+                        <app-status [tone]="fulTone(o.fulfillment)">{{ o.fulfillment }}</app-status>
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <!-- Tablets & desktops: mat-table -->
+            <table mat-table [dataSource]="rows()" [trackBy]="trackId" matSort [matSortActive]="sort()" [matSortDirection]="dir()"
+              matSortDisableClear (matSortChange)="onSort($event)" class="table">
+
+              <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef class="check">
+                  <mat-checkbox [checked]="allOnPage()" [indeterminate]="someOnPage()" [disabled]="data.isLoading()"
+                    (change)="toggleAll()" aria-label="Select all on this page" />
+                </th>
+                <td mat-cell *matCellDef="let r" class="check">
+                  @if (isSkeleton(r)) { <app-skeleton width="18px" height="18px" /> }
+                  @else { <mat-checkbox [checked]="selection.isSelected(r.id)" (change)="selection.toggle(r.id)" [aria-label]="'Select order ' + r.number" /> }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="number">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="number">Order</th>
+                <td mat-cell *matCellDef="let r">
+                  @if (isSkeleton(r)) { <app-skeleton width="52px" /> }
+                  @else { <p class="strong tnum">{{ r.number }}</p> @if (!wide()) { <p class="small muted nowrap">{{ when(r.date) }}</p> } }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="date">Date</th>
+                <td mat-cell *matCellDef="let r" class="nowrap muted">
+                  @if (isSkeleton(r)) { <app-skeleton width="104px" /> } @else { {{ when(r.date) }} }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="customer">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="customer">Customer</th>
+                <td mat-cell *matCellDef="let r">
+                  @if (isSkeleton(r)) {
+                    <div class="who"><app-skeleton shape="circle" [size]="32" /><div class="lines"><app-skeleton width="120px" />@if (xxl()) { <app-skeleton width="150px" height="9px" /> }</div></div>
+                  } @else {
+                    <div class="who">
+                      <app-avatar [name]="r.customer" size="sm" />
+                      <div><p class="strong nowrap">{{ r.customer }}</p>@if (xxl()) { <p class="small muted">{{ r.email }}</p> }</div>
+                    </div>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="channel">
+                <th mat-header-cell *matHeaderCellDef>Channel</th>
+                <td mat-cell *matCellDef="let r" class="nowrap muted">@if (isSkeleton(r)) { <app-skeleton width="80px" /> } @else { {{ r.channel }} }</td>
+              </ng-container>
+
+              <ng-container matColumnDef="items">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="items" arrowPosition="before" class="num">Items</th>
+                <td mat-cell *matCellDef="let r" class="num tnum">@if (isSkeleton(r)) { <app-skeleton width="16px" class="end" /> } @else { {{ r.items }} }</td>
+              </ng-container>
+
+              <ng-container matColumnDef="payment">
+                <th mat-header-cell *matHeaderCellDef>Payment</th>
+                <td mat-cell *matCellDef="let r">@if (isSkeleton(r)) { <app-skeleton shape="pill" width="60px" /> } @else { <app-status [tone]="payTone(r.payment)">{{ r.payment }}</app-status> }</td>
+              </ng-container>
+
+              <ng-container matColumnDef="fulfillment">
+                <th mat-header-cell *matHeaderCellDef>Fulfillment</th>
+                <td mat-cell *matCellDef="let r">@if (isSkeleton(r)) { <app-skeleton shape="pill" width="88px" /> } @else { <app-status [tone]="fulTone(r.fulfillment)">{{ r.fulfillment }}</app-status> }</td>
+              </ng-container>
+
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="total" arrowPosition="before" class="num">Total</th>
+                <td mat-cell *matCellDef="let r" class="num strong tnum nowrap">@if (isSkeleton(r)) { <app-skeleton width="64px" class="end" /> } @else { {{ peso(r.total) }} }</td>
+              </ng-container>
+
+              <ng-container matColumnDef="action">
+                <th mat-header-cell *matHeaderCellDef><span class="sr-only">Actions</span></th>
+                <td mat-cell *matCellDef="let r" class="num">
+                  @if (!isSkeleton(r) && r.fulfillment === 'Unfulfilled' && r.payment === 'Paid') {
+                    <button matButton (click)="shipOne(asOrder(r))"><mat-icon svgIcon="truck" />Ship</button>
+                  }
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
+              <tr mat-row *matRowDef="let r; columns: columns()" [class.selected]="!isSkeleton(r) && selection.isSelected(r.id)"
+                [attr.aria-hidden]="isSkeleton(r) ? true : null"></tr>
+            </table>
+          }
+        </div>
+
+        @if (loaded()) {
+          <mat-paginator [length]="total()" [pageIndex]="page() - 1" [pageSize]="pageSize()" [pageSizeOptions]="[10, 25, 50]"
+            [hidePageSize]="phone()" (page)="onPage($event)" aria-label="Choose page of orders" />
+        }
+      }
+    </mat-tab-nav-panel>
+  </mat-card>
+</div>

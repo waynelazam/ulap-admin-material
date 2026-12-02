@@ -1,0 +1,173 @@
+@use 'sass:map';
+@use 'sass:list';
+@use '@angular/material' as mat;
+@use '@fontsource-variable/bricolage-grotesque';
+@use '@fontsource-variable/instrument-sans';
+@use './styles/palettes/cobalt/theme-colors' as cobalt;
+@use './styles/palettes/lagoon/theme-colors' as lagoon;
+@use './styles/palettes/fern/theme-colors' as fern;
+@use './styles/palettes/ube/theme-colors' as ube;
+@use './styles/palettes/rosewood/theme-colors' as rosewood;
+@use './styles/palettes/graphite/theme-colors' as graphite;
+
+/*
+ * Ulap Admin — theme
+ *
+ * Material 3 theme built from 6 seed colors (palettes in styles/palettes, generated with
+ * `ng generate @angular/material:theme-color`). Each palette holds light AND dark values;
+ * Material emits them as light-dark(), so dark mode is just `color-scheme: dark` on <html>.
+ *
+ *   <html data-accent="lagoon" data-mode="dark">   ← set by ThemeService
+ */
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: cobalt.$primary-palette,
+      tertiary: cobalt.$tertiary-palette,
+    ),
+    typography: (
+      brand-family: 'Bricolage Grotesque Variable, system-ui, sans-serif',
+      plain-family: 'Instrument Sans Variable, system-ui, sans-serif',
+      bold-weight: 650,
+      medium-weight: 550,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
+}
+
+html[data-mode='dark'] { color-scheme: dark; }
+
+$accents: (
+  lagoon: (lagoon.$primary-palette, lagoon.$tertiary-palette),
+  fern: (fern.$primary-palette, fern.$tertiary-palette),
+  ube: (ube.$primary-palette, ube.$tertiary-palette),
+  rosewood: (rosewood.$primary-palette, rosewood.$tertiary-palette),
+  graphite: (graphite.$primary-palette, graphite.$tertiary-palette),
+);
+
+@each $name, $p in $accents {
+  html[data-accent='#{$name}'] {
+    @include mat.theme((color: (primary: list.nth($p, 1), tertiary: list.nth($p, 2))));
+  }
+}
+
+/* ---------- App tokens Material doesn't have ---------- */
+html {
+  // Status colors with matching containers (error comes from Material: --mat-sys-error)
+  --app-success: light-dark(#17734f, #7fd3ab);
+  --app-success-container: light-dark(#d9f2e4, #173a2b);
+  --app-on-success-container: light-dark(#0b3b27, #b7ecd0);
+  --app-warning: light-dark(#8f530a, #ebb96a);
+  --app-warning-container: light-dark(#fbe9cf, #3d2c12);
+  --app-on-warning-container: light-dark(#4a2a00, #f8dcb0);
+  // Always-dark brand surface (login panel, goal card), tinted toward the accent
+  --app-shell: color-mix(in oklab, var(--mat-sys-primary) 14%, light-dark(#151a24, #0b0e13));
+  // Brand highlight (logo star, goal bar)
+  --app-sun: light-dark(#f2b30c, #e9bb4f);
+  // Skeleton sweep
+  --app-skeleton: var(--mat-sys-surface-container-highest);
+  --app-skeleton-hi: light-dark(#f7f8fb, #3a3f48);
+
+  --app-radius-card: 16px;
+  --app-radius-control: 12px;
+  --app-sidenav-width: 264px;
+}
+
+/* ---------- Component overrides (Material's official override mixins) ---------- */
+html {
+  @include mat.card-overrides((
+    elevated-container-color: var(--mat-sys-surface-container-lowest),
+    elevated-container-elevation: none,
+    outlined-container-color: var(--mat-sys-surface-container-lowest),
+    outlined-outline-color: var(--mat-sys-outline-variant),
+    elevated-container-shape: var(--app-radius-card),
+    outlined-container-shape: var(--app-radius-card),
+  ));
+  @include mat.sidenav-overrides((
+    container-shape: 0,
+    container-width: var(--app-sidenav-width),
+    container-background-color: var(--mat-sys-surface-container-low),
+    content-background-color: var(--mat-sys-surface),
+  ));
+  @include mat.toolbar-overrides((
+    container-background-color: var(--mat-sys-surface),
+  ));
+  @include mat.table-overrides((
+    background-color: transparent,
+    header-headline-color: var(--mat-sys-on-surface-variant),
+    header-headline-size: 12px,
+  ));
+  @include mat.paginator-overrides((
+    container-background-color: transparent,
+  ));
+  @include mat.menu-overrides((
+    container-shape: var(--app-radius-card),
+  ));
+  @include mat.snack-bar-overrides((
+    container-shape: var(--app-radius-control),
+  ));
+}
+
+/* ---------- Base ---------- */
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font: var(--mat-sys-body-large);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: var(--mat-sys-primary); }
+:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 2px; }
+.tnum { font-variant-numeric: tabular-nums; }
+.muted { color: var(--mat-sys-on-surface-variant); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Type helpers mapped to the M3 type scale */
+.display { font: var(--mat-sys-display-small); font-weight: 650; letter-spacing: -0.02em; }
+.headline { font: var(--mat-sys-headline-medium); font-weight: 650; letter-spacing: -0.015em; }
+.title { font: var(--mat-sys-title-large); font-family: var(--mat-sys-headline-small-font); font-weight: 600; }
+
+/* Page scaffolding shared by every screen */
+.page { max-width: 1280px; margin: 0 auto; display: grid; gap: 24px; }
+/* Grid children may shrink below their content width (tab bars, tables) instead of widening the page */
+.page > * { min-width: 0; }
+.page-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+}
+
+/* Skeleton shimmer, used by app-skeleton and composed placeholders */
+.skeleton {
+  background: linear-gradient(90deg, var(--app-skeleton) 0%, var(--app-skeleton-hi) 45%, var(--app-skeleton) 90%);
+  background-size: 220% 100%;
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-sweep { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* Snackbar "toast" tone accents */
+.app-toast .mat-mdc-snackbar-surface { min-width: min(360px, calc(100vw - 32px)); }
+
+/* Widen menus that host panels (notifications, theme) */
+.mat-mdc-menu-panel.panel-menu { max-width: none; width: 380px; }
+.mat-mdc-menu-panel.panel-menu .mat-mdc-menu-content { padding: 0; }
+
+/* Bottom sheet panels on phones */
+.app-sheet .mat-bottom-sheet-container { padding: 0; border-radius: 24px 24px 0 0; max-height: 85dvh; }
+
+/* Theme switch: fade color properties only */
+html.theme-transition, html.theme-transition * {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, fill 200ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .skeleton { animation: none !important; }
+}

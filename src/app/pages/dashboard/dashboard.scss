@@ -1,0 +1,58 @@
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+.actions mat-icon { width: 18px; height: 18px; }
+
+.kpis { display: grid; gap: 16px; }
+@media (min-width: 600px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.grid-3 { display: grid; gap: 24px; }
+.grid-3 > * { min-width: 0; }
+@media (min-width: 1280px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .span-2 { grid-column: span 2; } }
+
+mat-card-header { position: relative; padding: 20px 20px 8px; flex-wrap: wrap; row-gap: 8px; }
+mat-card-title { font: var(--mat-sys-title-large); font-family: var(--mat-sys-headline-small-font); font-weight: 650; }
+mat-card-content { padding: 8px 20px 20px !important; }
+.range, .header-action { margin-left: auto; }
+.range { --mat-standard-button-toggle-height: 32px; font: var(--mat-sys-label-large); }
+.flush mat-card-header { padding-bottom: 16px; }
+
+/* Goal card */
+.goal { background: var(--app-shell); color: #fff; --mat-card-subtitle-text-color: rgb(255 255 255 / 0.65); --mat-card-title-text-color: #fff; }
+.goal mat-card-content { display: flex; flex-direction: column; height: 100%; }
+.goal-value { font: var(--mat-sys-display-medium); font-weight: 650; letter-spacing: -0.03em; }
+.goal-bar { margin-top: 16px; height: 8px; border-radius: 999px;
+  --mat-progress-bar-active-indicator-color: var(--app-sun); --mat-progress-bar-track-color: rgb(255 255 255 / 0.12);
+  --mat-progress-bar-active-indicator-height: 8px; --mat-progress-bar-track-height: 8px; --mat-progress-bar-track-shape: 999px; }
+.goal-note { margin-top: 12px; font: var(--mat-sys-body-medium); color: rgb(255 255 255 / 0.68); }
+.goal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: auto 0 0; padding-top: 24px; }
+.goal-stats div { padding: 12px; border-radius: var(--app-radius-control); background: rgb(255 255 255 / 0.06); }
+.goal-stats dt { font: var(--mat-sys-label-medium); color: rgb(255 255 255 / 0.6); }
+.goal-stats dd { margin: 4px 0 0; font: var(--mat-sys-title-large); font-weight: 650; }
+.goal-skel { display: grid; gap: 14px; }
+.dark-skel { --app-skeleton: rgb(255 255 255 / 0.08); --app-skeleton-hi: rgb(255 255 255 / 0.16); }
+
+/* Orders */
+.strong { font-weight: 600; }
+.small { font: var(--mat-sys-body-small); }
+.num { text-align: right !important; }
+.who { display: flex; align-items: center; gap: 12px; }
+.table-wrap { display: none; overflow-x: auto; border-top: 1px solid var(--mat-sys-outline-variant); }
+.table-wrap th { background: var(--mat-sys-surface-container-low); }
+.table-wrap td, .table-wrap th { padding-inline: 12px; } .table-wrap td:first-child, .table-wrap th:first-child { padding-left: 20px; }
+.table-wrap button mat-icon { width: 18px; height: 18px; }
+.phone-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--mat-sys-outline-variant); }
+.phone-list li { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+.phone-list li:last-child { border-bottom: 0; }
+.grow { flex: 1; min-width: 0; } .grow p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.end { display: grid; justify-items: end; gap: 4px; }
+@media (min-width: 640px) { .table-wrap { display: block; } .phone-list { display: none; } }
+
+/* Best sellers */
+.sellers { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.seller-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: var(--mat-sys-body-medium); }
+.sellers mat-progress-bar { --mat-progress-bar-active-indicator-height: 6px; --mat-progress-bar-track-height: 6px; --mat-progress-bar-track-shape: 999px; border-radius: 999px; }
+.sellers p { margin-top: 6px; }
+.low { display: flex; align-items: center; gap: 4px; font: var(--mat-sys-label-medium); color: var(--mat-sys-error); }
+.low mat-icon { width: 14px; height: 14px; }
+.seller-skel { display: grid; gap: 10px; }

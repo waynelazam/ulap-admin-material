@@ -1,0 +1,341 @@
+<div class="kit">
+  <nav class="toc" aria-label="UI kit sections">
+    <ul>
+      @for (s of sections; track s.id) {
+        <li><a [href]="'#' + s.id" (click)="$event.preventDefault(); jump(s.id)">{{ s.label }}</a></li>
+      }
+    </ul>
+  </nav>
+
+  <div class="content">
+    <header>
+      <h1 class="display">UI kit</h1>
+      <p class="muted lead">Every building block in this template. Material components are used wherever Material has one;
+        the rest (skeletons, alerts, status pills, avatars, charts, empty states) are small components in <code>shared/ui</code> built on Material’s color and type tokens.</p>
+    </header>
+
+    <!-- Typography -->
+    <section id="typography">
+      <h2 class="headline">Typography</h2>
+      <p class="muted">Material 3 type scale. Display, headline and title use Bricolage Grotesque (brand family); body and label use Instrument Sans (plain family).</p>
+      <mat-card appearance="outlined" class="flush">
+        <ul class="type-list">
+          @for (t of typeScale; track t.role) {
+            <li>
+              <div class="type-meta"><code>{{ t.role }}</code><span>{{ t.font }}</span></div>
+              <p class="type-sample" [style.font]="'var(--mat-sys-' + t.role + ')'">{{ t.sample }}</p>
+            </li>
+          }
+        </ul>
+      </mat-card>
+    </section>
+
+    <!-- Color -->
+    <section id="color">
+      <h2 class="headline">Color roles</h2>
+      <p class="muted">Live Material tokens for the current theme. Switch themes from the palette button in the top bar.</p>
+      <div class="roles">
+        @for (c of colorRoles; track c.bg) {
+          <div class="role" [style.background]="'var(--mat-sys-' + c.bg + ')'" [style.color]="'var(--mat-sys-' + c.fg + ')'">
+            <strong>{{ c.bg }}</strong><span>on: {{ c.fg }}</span>
+          </div>
+        }
+        @for (c of appColors; track c.name) {
+          <div class="role" [style.background]="'var(' + c.bg + ')'" [style.color]="c.fg.startsWith('--') ? 'var(' + c.fg + ')' : c.fg">
+            <strong>{{ c.name }}</strong><span>app token</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Buttons -->
+    <section id="buttons">
+      <h2 class="headline">Buttons</h2>
+      <p class="muted"><code>matButton="filled | tonal | outlined | elevated"</code>, plain <code>matButton</code> for text, <code>matIconButton</code>, <code>matFab</code>. The label says what happens.</p>
+      <mat-card appearance="outlined"><mat-card-content class="stack">
+        <div class="row">
+          <button matButton="filled">Save changes</button>
+          <button matButton="tonal">Save draft</button>
+          <button matButton="outlined">Cancel</button>
+          <button matButton="elevated">Preview</button>
+          <button matButton>Learn more</button>
+          <button matButton="filled" disabled>Publishing</button>
+        </div>
+        <div class="row">
+          <button matButton="filled"><mat-icon svgIcon="plus" />Add product</button>
+          <button matButton="outlined"><mat-icon svgIcon="download" />Export</button>
+          <button matIconButton aria-label="More options" matTooltip="More options"><mat-icon svgIcon="more" /></button>
+          <button matIconButton aria-label="Settings" matTooltip="Settings"><mat-icon svgIcon="settings" /></button>
+          <button matFab extended><mat-icon svgIcon="plus" />New order</button>
+          <button matMiniFab aria-label="Add"><mat-icon svgIcon="plus" /></button>
+        </div>
+        <mat-button-toggle-group value="month" aria-label="Period" hideSingleSelectionIndicator>
+          <mat-button-toggle value="week">Week</mat-button-toggle>
+          <mat-button-toggle value="month">Month</mat-button-toggle>
+          <mat-button-toggle value="year">Year</mat-button-toggle>
+        </mat-button-toggle-group>
+      </mat-card-content></mat-card>
+    </section>
+
+    <!-- Chips & badges -->
+    <section id="chips">
+      <h2 class="headline">Chips, badges & avatars</h2>
+      <mat-card appearance="outlined"><mat-card-content class="stack">
+        <div>
+          <p class="sublabel">Status pills (app-status), always with text</p>
+          <div class="row">
+            <app-status>Draft</app-status>
+            <app-status tone="primary">Shipped</app-status>
+            <app-status tone="success">Paid</app-status>
+            <app-status tone="warning">Pending</app-status>
+            <app-status tone="danger">Refunded</app-status>
+          </div>
+        </div>
+        <div>
+          <p class="sublabel">Filter chips (mat-chip-listbox)</p>
+          <mat-chip-listbox multiple aria-label="Filter orders" [value]="filters()" (change)="filters.set($event.value)">
+            @for (f of ['Paid', 'Pending', 'Shopee', 'Lazada', 'Over ₱5,000']; track f) { <mat-chip-option [value]="f">{{ f }}</mat-chip-option> }
+          </mat-chip-listbox>
+        </div>
+        <div>
+          <p class="sublabel">Badges (matBadge)</p>
+          <div class="row badges">
+            <button matIconButton aria-label="Cart, 3 items" [matBadge]="cartBadge()" matBadgeOverlap><mat-icon svgIcon="bag" /></button>
+            <button matIconButton aria-label="Notifications, 12 unread" matBadge="12" matBadgeColor="warn" matBadgeSize="small"><mat-icon svgIcon="bell" /></button>
+            <button matButton="outlined" (click)="cartBadge.set(cartBadge() + 1)" matBadge="new" matBadgeSize="small">Add to cart</button>
+          </div>
+        </div>
+        <div>
+          <p class="sublabel">Avatars (app-avatar)</p>
+          <div class="row">
+            <app-avatar name="Andrea Reyes" size="lg" />
+            <app-avatar name="Miguel Santos" />
+            <app-avatar name="Bea Lim" size="sm" />
+            <div class="stack-avatars">
+              @for (n of ['Carlo Mendoza', 'Joanna Cruz', 'Paolo Villanueva', 'Rina Tan']; track n) { <app-avatar [name]="n" size="sm" /> }
+              <span class="more-avatars">+8</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content></mat-card>
+    </section>
+
+    <!-- Cards -->
+    <section id="cards">
+      <h2 class="headline">Cards</h2>
+      <p class="muted">mat-card in outlined (default here), elevated and the dark shell variant. Use the dark one once per page at most.</p>
+      <div class="grid-3">
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>Outlined</mat-card-title><mat-card-subtitle>Default container</mat-card-subtitle></mat-card-header>
+          <mat-card-content>Header with title and subtitle, padded body, and actions below.</mat-card-content>
+          <mat-card-actions><button matButton>Footer action</button></mat-card-actions>
+        </mat-card>
+        <mat-card class="elevated">
+          <mat-card-header><mat-card-title>Elevated</mat-card-title><mat-card-subtitle>Floating content</mat-card-subtitle></mat-card-header>
+          <mat-card-content>For content that sits above the page, like a preview or a pinned summary.</mat-card-content>
+        </mat-card>
+        <mat-card class="shell">
+          <mat-card-header><mat-card-title>Shell</mat-card-title><mat-card-subtitle>One highlight per page</mat-card-subtitle></mat-card-header>
+          <mat-card-content>For a goal, a plan upgrade, or the single number someone should act on.</mat-card-content>
+          <mat-card-actions><button matButton="filled" class="sun">Upgrade plan</button></mat-card-actions>
+        </mat-card>
+      </div>
+      <div class="grid-2">
+        <app-stat-card label="Stat card" value="₱1.28M" [delta]="12.1" period="vs November" [trend]="[3, 4, 3.5, 5, 4.8, 6, 7]" />
+        <app-stat-card label="Inverted stat card" value="1.4%" [delta]="-0.6" period="lower is better" invert [trend]="[5, 4.5, 4.8, 3.9, 3.2, 2.8, 2.1]" />
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section id="notifications">
+      <h2 class="headline">Notifications</h2>
+      <p class="muted">Inline alerts for things on this page, snackbars for the result of an action, and the bell feed for what happened while you were away.</p>
+
+      <h3 class="title sub">Inline alerts</h3>
+      <div class="stack">
+        <app-alert tone="info" title="Holiday shipping cut-off is Dec 20">Orders after that date ship on Dec 27.</app-alert>
+        <app-alert tone="success" title="Store is live" dismissible>Customers can now find you at ulapstore.ph.</app-alert>
+        <app-alert tone="warning" title="Payment method expires this month" dismissible>
+          Update your card before Dec 31 so payouts keep going through.
+          <button alert-actions matButton="outlined">Update card</button>
+        </app-alert>
+        <app-alert tone="danger" title="3 orders couldn’t be charged">The customers’ cards were declined. We emailed them a payment link.</app-alert>
+      </div>
+
+      <h3 class="title sub">Snackbars</h3>
+      <p class="muted small">MatSnackBar with a custom body. One shows at a time, bottom right, for 5 seconds.</p>
+      <div class="row">
+        <button matButton="outlined" (click)="fire('success')"><mat-icon svgIcon="check-circle" class="ok" />Success</button>
+        <button matButton="outlined" (click)="fire('info')"><mat-icon svgIcon="info" />Info</button>
+        <button matButton="outlined" (click)="fire('warning')"><mat-icon svgIcon="alert" class="warn" />Warning</button>
+        <button matButton="outlined" (click)="fire('danger')"><mat-icon svgIcon="x-circle" class="bad" />Error</button>
+        <button matButton="outlined" (click)="fireUndo()">With undo</button>
+      </div>
+
+      <h3 class="title sub">Feed items</h3>
+      <p class="muted small">mat-action-list rows used in the bell. Unread items get a tinted icon, bold title and a dot. Phones open the feed as a bottom sheet.</p>
+      <mat-card appearance="outlined" class="feed">
+        <mat-list>
+          @for (n of feedPreview; track n.title) {
+            <mat-list-item lines="3" [class.unread]="!n.read">
+              <span matListItemIcon class="feed-icon"><mat-icon [svgIcon]="n.icon" /></span>
+              <span matListItemTitle>{{ n.title }}</span>
+              <span matListItemLine>{{ n.body }}</span>
+              <span matListItemLine class="time">{{ n.time }}</span>
+              @if (!n.read) { <span matListItemMeta class="dot"></span> }
+            </mat-list-item>
+          }
+        </mat-list>
+      </mat-card>
+    </section>
+
+    <!-- Dialogs -->
+    <section id="dialogs">
+      <h2 class="headline">Dialogs</h2>
+      <p class="muted">MatDialog for decisions that need a clear yes or no. Buttons name the outcome, not “OK”.</p>
+      <div class="row"><button matButton="outlined" (click)="confirmDelete()">Delete a product</button></div>
+    </section>
+
+    <!-- Forms -->
+    <section id="forms">
+      <h2 class="headline">Form fields</h2>
+      <mat-card appearance="outlined"><mat-card-content>
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Product name</mat-label>
+            <input matInput value="Abaca table runner" />
+            <mat-hint>Shown on your storefront and receipts.</mat-hint>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Price</mat-label>
+            <span matTextPrefix>₱&nbsp;</span>
+            <input matInput value="1,450" inputmode="decimal" class="tnum" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>SKU</mat-label>
+            <input matInput [formControl]="sku" />
+            <mat-error>SKU ABC-12 is already used by Capiz shell lamp.</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Category</mat-label>
+            <mat-select value="Home & living">
+              @for (c of categories; track c) { <mat-option [value]="c">{{ c }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Available from</mat-label>
+            <input matInput [matDatepicker]="picker" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Stock</mat-label>
+            <input matInput type="number" value="56" class="tnum" />
+          </mat-form-field>
+          <mat-form-field class="span">
+            <mat-label>Description</mat-label>
+            <textarea matInput rows="3">Hand-woven in Bicol from natural abaca fiber.</textarea>
+          </mat-form-field>
+          <div class="span choice-row">
+            <mat-radio-group aria-label="Visibility" value="published">
+              <mat-radio-button value="published">Published</mat-radio-button>
+              <mat-radio-button value="hidden">Hidden</mat-radio-button>
+            </mat-radio-group>
+            <mat-checkbox checked>Track stock</mat-checkbox>
+            <mat-slide-toggle checked>Show on homepage</mat-slide-toggle>
+          </div>
+        </div>
+      </mat-card-content></mat-card>
+    </section>
+
+    <!-- Progress -->
+    <section id="progress">
+      <h2 class="headline">Progress</h2>
+      <mat-card appearance="outlined"><mat-card-content class="stack">
+        <div><p class="sublabel">Determinate bar (goal, upload)</p><mat-progress-bar mode="determinate" value="64" aria-label="64% uploaded" /></div>
+        <div><p class="sublabel">Indeterminate bar (table refreshing)</p><mat-progress-bar mode="indeterminate" aria-label="Loading" /></div>
+        <div class="row"><mat-spinner diameter="32" aria-label="Loading" /><span class="muted small">Spinner for buttons and small areas</span></div>
+      </mat-card-content></mat-card>
+    </section>
+
+    <!-- Skeletons -->
+    <section id="skeletons">
+      <div class="section-head">
+        <div>
+          <h2 class="headline">Loading skeletons</h2>
+          <p class="muted">Same size and shape as the real content, so nothing jumps when data arrives.</p>
+        </div>
+        <button matButton="outlined" (click)="showReal.set(!showReal())">{{ showReal() ? 'Show skeletons' : 'Show loaded content' }}</button>
+      </div>
+      <div class="grid-2">
+        @if (showReal()) {
+          <app-stat-card label="Orders" value="1,046" [delta]="8.4" period="vs November" [trend]="[40, 44, 41, 52, 49, 57, 61, 60, 66, 72]" />
+        } @else { <app-stat-card-skeleton /> }
+        <mat-card appearance="outlined"><mat-card-header><mat-card-title>Primitives</mat-card-title><mat-card-subtitle>app-skeleton</mat-card-subtitle></mat-card-header>
+          <mat-card-content>
+            <div class="row nowrap"><app-skeleton shape="circle" [size]="48" /><div class="grow stack-sm"><app-skeleton width="70%" /><app-skeleton width="45%" height="9px" /></div></div>
+            <app-skeleton shape="block" height="64px" class="mt" />
+          </mat-card-content>
+        </mat-card>
+        <mat-card appearance="outlined"><mat-card-header><mat-card-title>List</mat-card-title><mat-card-subtitle>app-list-skeleton</mat-card-subtitle></mat-card-header>
+          <app-list-skeleton [rows]="3" inset />
+        </mat-card>
+        <mat-card appearance="outlined"><mat-card-header><mat-card-title>Chart</mat-card-title><mat-card-subtitle>app-chart-skeleton</mat-card-subtitle></mat-card-header>
+          <mat-card-content><app-chart-skeleton /></mat-card-content>
+        </mat-card>
+      </div>
+    </section>
+
+    <!-- Tables -->
+    <section id="tables">
+      <h2 class="headline">Tables</h2>
+      <p class="muted">The Orders page is a full mat-table: MatSort, MatPaginator, SelectionModel checkboxes with bulk actions, mat-tab-nav-bar status tabs, a sticky header, skeleton rows and empty states.</p>
+      <div class="row">
+        <a matButton="filled" routerLink="/orders"><mat-icon svgIcon="table" />Open Orders table</a>
+        <a matButton="outlined" routerLink="/orders" [queryParams]="{ demo: 'empty' }">Preview with no orders</a>
+        <a matButton="outlined" routerLink="/orders" [queryParams]="{ demo: 'error' }">Preview a load error</a>
+      </div>
+      <div class="grid-3">
+        @for (b of breakpoints; track b.name) {
+          <mat-card appearance="outlined"><mat-card-content><p class="strong">{{ b.name }}</p><p class="muted small">{{ b.shows }}</p></mat-card-content></mat-card>
+        }
+      </div>
+    </section>
+
+    <!-- Empty states -->
+    <section id="empty">
+      <h2 class="headline">Empty states</h2>
+      <p class="muted">Say what’s missing and give the next step. Primary for “nothing yet”, neutral for “nothing matched”, error for “couldn’t load”.</p>
+      <div class="grid-3">
+        <mat-card appearance="outlined"><app-empty-state icon="box" title="No products yet" message="Add your first product to start taking orders.">
+          <button matButton="filled"><mat-icon svgIcon="plus" />Add product</button></app-empty-state></mat-card>
+        <mat-card appearance="outlined"><app-empty-state tone="neutral" icon="search" title="No orders match “bagz”" message="Check the spelling, or search by order number.">
+          <button matButton="outlined">Clear search</button></app-empty-state></mat-card>
+        <mat-card appearance="outlined"><app-empty-state tone="danger" icon="x-circle" title="Orders didn’t load" message="The server didn’t respond. Try again.">
+          <button matButton="filled"><mat-icon svgIcon="refresh" />Try again</button></app-empty-state></mat-card>
+      </div>
+      <p class="sublabel">Whole empty pages</p>
+      <div class="row">
+        <a matButton="outlined" routerLink="/products">Products</a>
+        <a matButton="outlined" routerLink="/customers">Customers</a>
+        <a matButton="outlined" routerLink="/reports">Reports</a>
+      </div>
+    </section>
+
+    <!-- Error pages -->
+    <section id="errors" class="last">
+      <h2 class="headline">Error pages</h2>
+      <p class="muted">Full-screen pages at <code>/error/:code</code>. Any unknown address shows the 404.</p>
+      <div class="grid-4">
+        @for (e of errors; track e.code) {
+          <a [routerLink]="e.link" class="error-card">
+            <span class="code tnum">{{ e.code }}</span>
+            <strong>{{ e.name }}</strong>
+            <span class="muted small">{{ e.when }}</span>
+            <span class="open">Open page</span>
+          </a>
+        }
+      </div>
+    </section>
+  </div>
+</div>
