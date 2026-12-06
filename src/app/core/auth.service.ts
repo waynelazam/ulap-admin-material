@@ -22,7 +22,7 @@ export class AuthService {
     if (password.length < 6) {
       throw new Error('That email and password don’t match. Check them and try again.');
     }
-    const user: User = { name: 'Andrea Reyes', email, role: 'Store manager' };
+    const user: User = { name: 'Wayne Lazam', email, role: 'CEO' };
     this.user.set(user);
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user)); } catch {}
     return user;
